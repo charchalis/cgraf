@@ -14,8 +14,11 @@ export class MySky extends CGFobject {
 
         this.cloudRotation = 0;
 
-        this.skyRadius = 120;
-        this.cloudRadius = 120;
+        // The dome follows the camera, so its size only needs to fit just
+        // inside the camera's far plane (500). Keeping a bit of margin avoids
+        // any far-plane clipping on the dome itself.
+        this.skyRadius = 450;
+        this.cloudRadius = 445;
 
         this.initAppearances();
     }
@@ -88,6 +91,12 @@ export class MySky extends CGFobject {
 
         const gl = this.scene.gl;
 
+        // Anchor the sky to the camera so the camera is always at the dome's
+        // centre. This is the classic sky-dome trick: as you move/zoom, the
+        // dome moves with you, so the terrain never extends past it and you
+        // can never see the dome from the outside.
+        const cam = this.scene.camera.position;
+
         gl.depthMask(false);
 
         //
@@ -96,9 +105,7 @@ export class MySky extends CGFobject {
 
         this.scene.pushMatrix();
 
-        this.scene.translate(
-            0,0,0
-        );
+        this.scene.translate(cam[0], cam[1], cam[2]);
 
         this.scene.scale(
             this.skyRadius,
@@ -116,6 +123,8 @@ export class MySky extends CGFobject {
         //
 
         this.scene.pushMatrix();
+
+        this.scene.translate(cam[0], cam[1], cam[2]);
 
         this.scene.rotate(
             this.cloudRotation,
@@ -145,12 +154,14 @@ export class MySky extends CGFobject {
         // SUN
         //
 
+        // Kept at a fixed offset from the camera so it visually sits inside
+        // the dome at a stable direction relative to the viewer.
         this.scene.pushMatrix();
 
         this.scene.translate(
-            200,
-            150,
-            -300
+            cam[0] + 200,
+            cam[1] + 150,
+            cam[2] - 300
         );
 
         this.scene.scale(
